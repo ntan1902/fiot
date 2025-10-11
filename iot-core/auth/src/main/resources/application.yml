@@ -5,6 +5,11 @@ server:
 spring:
   application:
     name: auth
+  autoconfigure:
+    exclude:
+      - org.springframework.cloud.netflix.eureka.EurekaClientAutoConfiguration
+      - org.springframework.cloud.netflix.eureka.EurekaDiscoveryClientConfiguration
+      - org.springframework.cloud.netflix.ribbon.RibbonAutoConfiguration
   data:
     jpa:
       repositories:
@@ -48,6 +53,20 @@ spring:
           connectiontimeout: 5000
           timeout: 3000
           writetimeout: 5000
+  cloud:
+    consul:
+          host: ${CONSUL_HOST:localhost}
+          port: ${CONSUL_PORT:8500}
+          discovery:
+            enabled: true
+            instance-id: ${spring.application.name}:${random.value}
+            health-check-interval: 10s
+            health-check-path: /actuator/health
+            health-check-timeout: 5s
+            prefer-ip-address: true
+            tags:
+              - auth
+              - microservice
 
 management:
   endpoints:
@@ -96,10 +115,3 @@ spring.mvc.cors:
 entity.service:
   host: "${ENTITY_SERVICE_URL:entity}"
   max-attempt: "${ENTITY_SERVICE_MAX_ATTEMPT:3}"
-
-eureka:
-  instance:
-    hostname: "${EUREKA_INSTANCE_HOSTNAME:localhost}"
-  client:
-    serviceUrl:
-      defaultZone: "${EUREKA_CLIENT_SERVICE_URL_DEFAULT_ZONE:http://admin:admin@localhost:8761/eureka/}"

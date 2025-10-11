@@ -5,20 +5,28 @@ server:
     threads:
       max: 400
 
-eureka:
-  instance:
-    hostname: "${EUREKA_INSTANCE_HOSTNAME:localhost}"
-  client:
-    serviceUrl:
-      defaultZone: "${EUREKA_CLIENT_SERVICE_URL_DEFAULT_ZONE:http://admin:admin@localhost:8761/eureka/}"
-    webclient:
-      enabled: true
-    registry-fetch-interval-seconds: 10
-
 spring:
   application:
     name: gateway
+  autoconfigure:
+    exclude:
+      - org.springframework.cloud.netflix.eureka.EurekaClientAutoConfiguration
+      - org.springframework.cloud.netflix.eureka.EurekaDiscoveryClientConfiguration
+      - org.springframework.cloud.netflix.ribbon.RibbonAutoConfiguration
   cloud:
+    consul:
+      host: ${CONSUL_HOST:localhost}
+      port: ${CONSUL_PORT:8500}
+      discovery:
+        enabled: true
+        instance-id: ${spring.application.name}:${random.value}
+        health-check-interval: 10s
+        health-check-path: /actuator/health
+        health-check-timeout: 5s
+        prefer-ip-address: true
+        tags:
+          - gateway
+          - api-gateway
     gateway:
       default-filters:
         - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
@@ -49,3 +57,13 @@ spring:
           uri: lb://telemetry
           predicates:
             - Path=/telemetry/api/**
+
+# Actuator configuration for health checks
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always

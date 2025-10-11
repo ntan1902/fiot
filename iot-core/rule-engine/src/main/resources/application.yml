@@ -5,6 +5,11 @@ server:
 spring:
   application:
     name: rule-engine
+  autoconfigure:
+    exclude:
+      - org.springframework.cloud.netflix.eureka.EurekaClientAutoConfiguration
+      - org.springframework.cloud.netflix.eureka.EurekaDiscoveryClientConfiguration
+      - org.springframework.cloud.netflix.ribbon.RibbonAutoConfiguration
   data:
     jpa:
       repositories:
@@ -32,6 +37,20 @@ spring:
     host: "${SPRING_REDIS_HOST:localhost}"
     port: "${SPRING_REDIS_PORT:6379}"
     password: "${SPRING_REDIS_PASSWORD:}"
+  cloud:
+    consul:
+          host: ${CONSUL_HOST:localhost}
+          port: ${CONSUL_PORT:8500}
+          discovery:
+            enabled: true
+            instance-id: ${spring.application.name}:${random.value}
+            health-check-interval: 10s
+            health-check-path: /actuator/health
+            health-check-timeout: 5s
+            prefer-ip-address: true
+            tags:
+              - rule-engine
+              - microservice
 queue:
   rabbitmq:
     device-telemetry:
@@ -142,9 +161,13 @@ js:
     max-prepared-statements: "${JS_NASHORN_MAX_PREPARED_STATEMENTS:30}"
     max-errors: "${JS_NASHORN_MAX_ERRORS:3}"
 
-eureka:
-  instance:
-    hostname: "${EUREKA_INSTANCE_HOSTNAME:localhost}"
-  client:
-    serviceUrl:
-      defaultZone: "${EUREKA_CLIENT_SERVICE_URL_DEFAULT_ZONE:http://admin:admin@localhost:8761/eureka/}"
+
+# Actuator configuration for health checks
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized

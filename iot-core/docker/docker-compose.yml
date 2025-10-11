@@ -23,6 +23,8 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
+    networks:
+      - iot-network
 
   redis:
     image: bitnami/redis:7.2
@@ -39,6 +41,8 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
+    networks:
+      - iot-network
 
   timescaledb:
     image: timescale/timescaledb:latest-pg14
@@ -49,21 +53,52 @@ services:
       POSTGRES_PASSWORD: 123456
       POSTGRES_USER: postgres
     ports:
-      - "5433:5432"
+      - "5432:5432"
     volumes:
+      - postgres_data:/var/lib/postgresql/data
       - ./init-scripts:/docker-entrypoint-initdb.d
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -U postgres -d fiot" ]
       interval: 30s
       timeout: 10s
       retries: 3
+    networks:
+      - iot-network
+
   maildev:
     image: maildev/maildev
     ports:
       - "1080:1080"
       - "1025:1025"
+    networks:
+      - iot-network
+
+  consul:
+    image: consul:1.15.4
+    container_name: consul
+    command: agent -server -ui -bootstrap-expect=1 -client=0.0.0.0 -bind=0.0.0.0
+    ports:
+      - "8500:8500"    # HTTP API & Web UI
+      - "8600:8600/udp" # DNS
+      - "8600:8600/tcp" # DNS
+    volumes:
+      - consul_data:/consul/data
+    environment:
+      - CONSUL_BIND_INTERFACE=eth0
+    healthcheck:
+      test: ["CMD", "consul", "members"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - iot-network
+
+networks:
+  iot-network:
+    driver: bridge
 
 volumes:
   rabbitmq_data:
   redis_data:
   postgres_data:
+  consul_data:

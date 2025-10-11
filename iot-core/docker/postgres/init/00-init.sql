@@ -1,17 +1,15 @@
 -- Create the fiot database
-CRATE DATABASE fiot;
+CREATE DATABASE fiot;
 
 -- Connect to the fiot database
 \c fiot;
 
 -- Enable TimescaleDB extension
-CREATE
-EXTENSION IF NOT EXISTS timescaledb;
+CREATE EXTENSION IF NOT EXISTS timescaledb;
 
 -- Note: This assumes the ts_kv table already exists
 -- If the table doesn't exist, you need to create it first
 -- Example (adjust columns as needed):
-/*
 CREATE TABLE IF NOT EXISTS ts_kv (
     entity_id uuid NOT NULL,
     key varchar(255) NOT NULL,
@@ -19,7 +17,6 @@ CREATE TABLE IF NOT EXISTS ts_kv (
     value json,
     -- Add other columns as needed
 );
-*/
 
 -- Create hypertable
 SELECT create_hypertable(

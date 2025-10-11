@@ -1,0 +1,28 @@
+# Common Consul Configuration for all services
+# Include this in your application.yml
+
+spring:
+  cloud:
+    consul:
+      host: ${CONSUL_HOST:localhost}
+      port: ${CONSUL_PORT:8500}
+      discovery:
+        enabled: true
+        instance-id: ${spring.application.name}:${random.value}
+        health-check-interval: 10s
+        health-check-path: /actuator/health
+        health-check-timeout: 5s
+        prefer-ip-address: true
+        register: true
+        deregister: true
+        health-check-critical-timeout: 30s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+

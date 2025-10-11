@@ -66,6 +66,17 @@
             <groupId>com.iot</groupId>
             <artifactId>rest-client</artifactId>
             <version>0.0.1-SNAPSHOT</version>
+            <exclusions>
+                <!-- Exclude any Eureka that might come from rest-client -->
+                <exclusion>
+                    <groupId>org.springframework.cloud</groupId>
+                    <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.springframework.cloud</groupId>
+                    <artifactId>spring-cloud-netflix-eureka-client</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <!-- Database -->
@@ -88,10 +99,21 @@
             <version>9.15.2</version>
         </dependency>
 
-        <!-- Service Discovery -->
+        <!-- Service Discovery - Consul -->
         <dependency>
             <groupId>org.springframework.cloud</groupId>
-            <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+            <artifactId>spring-cloud-starter-consul-discovery</artifactId>
+            <exclusions>
+                <!-- Explicitly exclude Eureka to avoid conflicts -->
+                <exclusion>
+                    <groupId>org.springframework.cloud</groupId>
+                    <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.springframework.cloud</groupId>
+                    <artifactId>spring-cloud-netflix-eureka-client</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <!-- Netty -->

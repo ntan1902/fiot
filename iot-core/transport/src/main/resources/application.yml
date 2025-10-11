@@ -5,11 +5,30 @@ server:
 spring:
   application:
     name: transport
+  autoconfigure:
+    exclude:
+      - org.springframework.cloud.netflix.eureka.EurekaClientAutoConfiguration
+      - org.springframework.cloud.netflix.eureka.EurekaDiscoveryClientConfiguration
+      - org.springframework.cloud.netflix.ribbon.RibbonAutoConfiguration
   rabbitmq:
     host: "${QUEUE_RABBITMQ_DEVICE_TELEMETRY_HOST:localhost}"
     port: "${QUEUE_RABBITMQ_DEVICE_TELEMETRY_PORT:5672}"
     username: "${QUEUE_RABBITMQ_DEVICE_TELEMETRY_USERNAME:guest}"
     password: "${QUEUE_RABBITMQ_DEVICE_TELEMETRY_PASSWORD:guest}"
+  cloud:
+    consul:
+          host: ${CONSUL_HOST:localhost}
+          port: ${CONSUL_PORT:8500}
+          discovery:
+            enabled: true
+            instance-id: ${spring.application.name}:${random.value}
+            health-check-interval: 10s
+            health-check-path: /actuator/health
+            health-check-timeout: 5s
+            prefer-ip-address: true
+            tags:
+              - transport
+              - microservice
 
 entity.service:
   host: "${ENTITY_SERVICE_URL:entity}"
@@ -176,9 +195,13 @@ spring.mvc.cors:
       #      allow-credentials: "true"
       allowed-origin-pattern: "*"
 
-eureka:
-  instance:
-    hostname: "${EUREKA_INSTANCE_HOSTNAME:localhost}"
-  client:
-    serviceUrl:
-      defaultZone: "${EUREKA_CLIENT_SERVICE_URL_DEFAULT_ZONE:http://admin:admin@localhost:8761/eureka/}"
+
+# Actuator configuration for health checks
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
